@@ -6,10 +6,4 @@ import { PrismaService } from './prisma.service';
   providers: [PrismaService],
   exports: [PrismaService],
 })
-export class PrismaModule {
-  constructor(private readonly prisma: PrismaService) {
-    // ins
-    console.log(this.prisma.user.findMany());
-  }
-
-}
+export class PrismaModule {}

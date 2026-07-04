@@ -1,6 +1,15 @@
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { TenantsService } from './tenants.service';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { TenantGuard } from '../../common/guards/tenant.guard';
 
 @ApiTags('tenants')
 @Controller('tenants')
@@ -17,6 +26,26 @@ export class TenantsController {
   @ApiOperation({ summary: 'List all tenants' })
   findAll() {
     return this.tenantsService.findAll();
+  }
+
+  @Get('current/context')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get request-scoped tenant context resolved from JWT',
+  })
+  getCurrentContext() {
+    return this.tenantsService.getCurrentContext();
+  }
+
+  @Get(':tenantId/menu')
+  @UseGuards(JwtAuthGuard, TenantGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get tenant menu scoped by JWT tenant context (not path param)',
+  })
+  getMenu(@Param('tenantId') _tenantId: string) {
+    return this.tenantsService.getMenu();
   }
 
   @Get(':id')

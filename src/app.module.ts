@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -9,12 +9,17 @@ import { RestaurantModule } from './modules/restaurant/restaurant.module';
 import { DriverModule } from './modules/driver/driver.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { CustomerModule } from './modules/customer/customer.module';
+import { CommonModule } from './common/common.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    CommonModule,
+    AuthModule,
     PrismaModule,
     UsersModule,
     TenantsModule,
@@ -26,4 +31,8 @@ import { CustomerModule } from './modules/customer/customer.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestIdMiddleware).forRoutes('*');
+  }
+}
